@@ -27,12 +27,20 @@ function strip() {
     body: [h('p', { text: 'They will fill 4 details on 3 leads. You can undo each one from the lead’s history.' })],
     confirmLabel: 'Use all ' + waiting + ' suggestions', onConfirm: () => toast(waiting + ' suggestions used')
   }) });
+  /* One quiet row: the state, what is waiting, the actions. The long explanation is one click
+     away, so the working panes below start higher. */
+  const waitingNote = waiting ? waiting + ' suggestions are waiting. They are used automatically in 2h 10m.' : 'No suggestions are waiting.';
+  const why = paused
+    ? h('details', { class: 'details ai-why' }, h('summary', null, 'Why it paused'),
+      h('p', { class: 'secondary', text: AI_NOTICES[1].body + ' ' + AI_NOTICES[0].body }),
+      h('pre', { class: 'details-raw', text: AI_NOTICES[0].raw }))
+    : null;
   return h('section', { class: 'ai-strip', 'aria-label': 'AI status', dataset: { tone: paused ? 'warn' : 'ok' } },
     h('div', { class: 'ai-strip-text' },
-      paused
-        ? [h('p', { class: 'label' }, icon('alert'), 'The AI agent is paused'), h('p', { class: 'secondary', text: AI_NOTICES[1].body + ' ' + AI_NOTICES[0].body }), details('Technical details', AI_NOTICES[0].raw)]
-        : [h('p', { class: 'label' }, icon('check'), 'The AI agent is running'), h('p', { class: 'secondary', text: 'It reads new chats every 4 hours. Next read in 1h 12m.' })],
-      h('p', { class: 'meta', text: waiting ? waiting + ' suggestions are waiting. They are used automatically in 2h 10m.' : 'No suggestions are waiting.' })),
+      h('p', { class: 'ai-strip-line' },
+        h('span', { class: 'label ai-strip-state' }, icon(paused ? 'alert' : 'check'), paused ? 'The AI agent is paused' : 'The AI agent is running'),
+        h('span', { class: 'meta', text: paused ? waitingNote : 'It reads new chats every 4 hours. Next read in 1h 12m. ' + waitingNote })),
+      why),
     h('div', { class: 'ai-strip-actions' }, readBtn, acceptBtn, button({ label: 'Upload an export', size: 'sm', variant: 'ghost', iconName: 'upload', onClick: e => openUpload(e.currentTarget) })));
 }
 

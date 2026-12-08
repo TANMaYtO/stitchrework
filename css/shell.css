@@ -99,6 +99,14 @@
 .page-title { margin-top: var(--space-1); }
 .page-sub { margin-top: var(--space-3); max-width: 62ch; color: var(--color-text-secondary); font-size: var(--text-base); }
 .page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Compact header: title and one-line sub share a baseline, no rule. The running stitch stays
+   where it means something (group headers, threads), not as a divider on every page. */
+.page-head-compact { align-items: center; margin-bottom: var(--space-5); }
+.page-head-compact::after { display: none; }
+.page-head-compact .page-head-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.page-head-compact .page-title { margin-top: var(--space-0); font-size: var(--text-4xl); }
+.page-head-compact .page-sub { margin-top: var(--space-0); font-size: var(--text-sm); max-width: 62ch; }
 .page-end { margin-top: var(--space-12); display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-tertiary); font-size: var(--text-xs); }
 .page-end::before { content: ""; width: var(--space-8); height: var(--stroke-2); background: repeating-linear-gradient(90deg, var(--color-border-strong) 0 0.375rem, transparent 0.375rem 0.75rem); }
 

@@ -424,7 +424,9 @@ export function details(summary, raw) {
 /* ---------------------------------------------------------------- layout */
 
 export function pageHeader({ eyebrow, title, sub, actions }) {
-  return h('header', { class: 'page-head' },
+  /* A header with an eyebrow (Home, the design system) is the big one. Every working screen
+     gets the compact one, so the work starts higher on the page. */
+  return h('header', { class: eyebrow ? 'page-head' : 'page-head page-head-compact' },
     h('div', { class: 'page-head-text' },
       eyebrow ? h('p', { class: 'eyebrow', text: eyebrow }) : null,
       h('h1', { class: 'display page-title', text: title }),

@@ -35,7 +35,7 @@ function weekTape(ships) {
       h('span', { class: 'week-rail', 'aria-hidden': 'true' }),
       here.length
         ? h('span', { class: 'week-pins', 'aria-label': here.length + (here.length === 1 ? ' shipment' : ' shipments') }, here.map(s => h('span', { class: 'week-pin', dataset: { late: String(s.late) }, 'aria-hidden': 'true' })), h('span', { class: 'meta', text: here.length + (here.length === 1 ? ' shipped' : ' shipped') }))
-        : h('span', { class: 'meta tertiary week-none', text: d > 0 ? 'Upcoming' : '' }));
+        : (d > 0 ? h('span', { class: 'sr-only', text: 'Nothing shipped yet' }) : h('span', { class: 'meta tertiary', text: 'Nothing shipped' })));
   }));
 }
 

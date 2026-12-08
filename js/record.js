@@ -80,7 +80,7 @@ function buildRecord(lead, requestClose) {
 
   function fillRow(k) {
     const f = FIELD[k];
-    const row = h('div', { class: 'fill-row' });
+    const row = h('div', { class: f.type === 'Long text' ? 'fill-row fill-row-wide' : 'fill-row' });
     const id = nextId('fr');
     const status = f.level === 'gate' ? 'blocks ' + (STAGES[f.stage + 1] || 'Won') : f.level === 'core' ? 'always needed' : 'needed';
     const edit = () => {

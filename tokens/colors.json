@@ -685,11 +685,11 @@
     "rail": {
       "bg": {
         "$type": "color",
-        "$value": "{primitive.forest.975}"
+        "$value": "{primitive.forest.900}"
       },
       "border": {
         "$type": "color",
-        "$value": "{primitive.forest.950}"
+        "$value": "{primitive.forest.800}"
       },
       "text": {
         "$type": "color",
@@ -701,11 +701,11 @@
       },
       "hover-bg": {
         "$type": "color",
-        "$value": "{primitive.forest.950}"
+        "$value": "{primitive.forest.800}"
       },
       "active-bg": {
         "$type": "color",
-        "$value": "{primitive.forest.900}"
+        "$value": "{primitive.forest.700}"
       },
       "active-text": {
         "$type": "color",

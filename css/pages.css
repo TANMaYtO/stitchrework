@@ -112,7 +112,10 @@
 .pane { display: grid; gap: var(--space-5); padding: var(--space-5); align-content: start; }
 .pane-intro { display: grid; gap: var(--space-2); justify-items: start; }
 .pane-note { max-width: 56ch; }
-.fill-list { display: grid; gap: var(--space-4); }
+/* Fields flow into two columns when the drawer is wide enough, like a measurement sheet.
+   The count varies, so auto-fill is right here. Long text takes the whole row. */
+.fill-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4); align-items: start; }
+.fill-row-wide, .fill-row[data-state="saved"] { grid-column: 1 / -1; }
 .fill-row[data-state="saved"] { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--size-control-md); padding: var(--space-1) var(--space-3); background: var(--color-feedback-success-bg); border-radius: var(--radius-md); color: var(--color-feedback-success-text); animation: settle calc(var(--duration-moderate) * 2) var(--ease-out); }
 @keyframes settle { from { background: var(--color-interactive-selected-bg); transform: scale(1.01); } to { transform: none; } }
 .fill-saved { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-width: 0; }
@@ -337,10 +340,23 @@ body.bare .skip-link { display: none; }
 .order-card-foot .numeral { font-size: var(--text-2xl); }
 .order-table { display: grid; }
 .order-cols { display: none; }
-.order-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-4); align-items: center; padding: var(--space-4) var(--space-3); border-bottom: var(--stroke-1) solid var(--color-border-default); color: inherit; text-decoration: none; transition: background var(--duration-fast) var(--ease-out); }
+.order-row {
+  display: grid; grid-template-columns: 3.75rem minmax(0, 1fr) auto; grid-template-areas: "when who pay" "when garment garment" "when stage stage";
+  align-items: center; gap: var(--space-1) var(--space-4); padding: var(--space-4) var(--space-3);
+  border-bottom: var(--stroke-1) solid var(--color-border-default); color: inherit; text-decoration: none;
+  transition: background var(--duration-fast) var(--ease-out);
+}
 .order-row:hover { background: var(--color-interactive-hover); color: inherit; }
 .order-row:active { background: var(--color-interactive-active); }
 .order-row:focus-visible { outline-offset: calc(var(--stroke-2) * -1); }
+.order-when { grid-area: when; }
+.order-who { grid-area: who; display: grid; gap: var(--space-1); min-width: 0; }
+.order-name { font-weight: var(--weight-medium); }
+.order-garment { grid-area: garment; min-width: 0; color: var(--color-text-secondary); display: flex; }
+.order-stage { grid-area: stage; display: grid; gap: var(--space-1); min-width: 0; }
+.order-pay { grid-area: pay; justify-self: end; }
+.pay-text { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.pay-text .icon { width: var(--size-icon-xs); height: var(--size-icon-xs); }
 .empty-thread { width: min(34rem, 100%); padding: var(--space-3) 0 var(--space-4); }
 .order-sec { display: grid; gap: var(--space-3); }
 
@@ -351,6 +367,8 @@ body.bare .skip-link { display: none; }
 @media (min-width: 960px) {
   .gap-head { grid-template-columns: 3.5rem minmax(0, 1fr) 11rem 6rem 1.25rem; grid-template-areas: "when who meter n chev"; }
   .gap-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .order-cols, .order-row { grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1.4fr) 8rem 7rem 11rem; }
+  .order-cols, .order-row { grid-template-columns: 4.5rem minmax(11rem, 1.1fr) minmax(0, 1.5fr) 9.5rem 9rem; }
+  .order-row { grid-template-areas: "when who garment stage pay"; }
+  .order-cols span:last-child { justify-self: end; }
   .order-cols { display: grid; gap: var(--space-4); padding: var(--space-2) var(--space-3); font-size: var(--text-xs); color: var(--color-text-tertiary); border-bottom: var(--stroke-1) solid var(--color-border-default); }
 }

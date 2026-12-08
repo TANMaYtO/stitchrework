@@ -34,6 +34,7 @@ function visible() {
   const q = query.trim().toLowerCase();
   if (q) list = list.filter(l => [displayName(l), l.phone, l.id].concat(l.garments).join(' ').toLowerCase().includes(q));
   if (filter === 'blocked') list = list.filter(l => leadMeter(l).blocking > 0);
+  if (filter === 'mine') list = list.filter(l => l.owner === 'A');   // 'A' is the signed-in Admin
   if (filter === 'dated') list = list.filter(l => l.ev !== null);
   if (filter === 'lost') list = [];
   return list;

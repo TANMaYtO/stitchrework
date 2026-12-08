@@ -58,12 +58,14 @@ function brands() {
       clear(box);
       rows.forEach(r => {
         const nid = nextId('nn'), cid = nextId('nc');
-        const save = (label, el) => { const b = button({ label, size: 'sm', disabled: true, onClick: () => { b.disabled = true; toast(label.replace('Save', 'Saved').replace('name', 'name').toLowerCase().replace(/^./, c => c.toUpperCase())); } }); el.addEventListener('input', () => { b.disabled = false; }); return b; };
+        /* One Save per number, enabled by an edit to either field. */
+        const save = button({ label: 'Save', size: 'sm', disabled: true, ariaLabel: 'Save ' + r.number, onClick: () => { save.disabled = true; toast('Saved ' + r.number); } });
         const nameEl = input({ id: nid, value: r.name }), chanEl = input({ id: cid, value: r.channel, placeholder: 'PayPerWA channel ID' });
+        [nameEl, chanEl].forEach(el => el.addEventListener('input', () => { save.disabled = false; }));
         box.append(h('div', { class: 'num-row' },
-          h('div', { class: 'num-id' }, h('span', { class: 'label tabular', text: r.number }), r.status === 'live' ? tag('Live messages on', { tone: 'ok', iconName: 'check' }) : tag('Not connected', { tone: 'plain' })),
-          h('div', { class: 'num-edit' }, field({ label: 'Display name', id: nid, control: nameEl }), save('Save name', nameEl)),
-          h('div', { class: 'num-edit' }, field({ label: 'PayPerWA channel ID', id: cid, control: chanEl, hint: r.status === 'live' ? null : 'Add the channel ID to connect this number.' }), save('Save channel', chanEl))));
+          h('div', { class: 'num-id' }, h('span', { class: 'label tabular', text: r.number }), r.status === 'live' ? tag('Live messages on', { tone: 'ok', iconName: 'check' }) : tag('Not connected', { tone: 'plain' }), save),
+          h('div', { class: 'num-edit' }, field({ label: 'Display name', id: nid, control: nameEl })),
+          h('div', { class: 'num-edit' }, field({ label: 'PayPerWA channel ID', id: cid, control: chanEl, hint: r.status === 'live' ? null : 'Add the channel ID to connect this number.' }))));
       });
       const an = input({ id: nextId('an'), inputmode: 'tel', placeholder: '+91 98111 00004' }), ad = input({ id: nextId('ad'), placeholder: 'For example, Delivery updates' });
       const err = h('div', { 'aria-live': 'polite' });

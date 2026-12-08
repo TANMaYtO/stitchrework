@@ -263,12 +263,12 @@
   --color-interactive-selected-bg: #032d19;
   --color-interactive-selected-border: #85bb9b;
   --color-interactive-focus-ring: #85bb9b;
-  --color-rail-bg: #001005;
-  --color-rail-border: #001c0d;
+  --color-rail-bg: #032d19;
+  --color-rail-border: #0f462c;
   --color-rail-text: #f5f1e8;
   --color-rail-text-muted: #b0aca3;
-  --color-rail-hover-bg: #001c0d;
-  --color-rail-active-bg: #032d19;
+  --color-rail-hover-bg: #0f462c;
+  --color-rail-active-bg: #1d6140;
   --color-rail-active-text: #fefaf0;
   --shadow-none: none;
   --shadow-sm: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);

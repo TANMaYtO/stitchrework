@@ -10,8 +10,9 @@ import { wireLeadLinks, openFromUrl } from '../record.js';
 const { main, state } = mountShell({ current: 'gaps', title: 'Gaps' });
 const num = n => Number(n).toLocaleString('en-IN');
 
-let by = 'lead', filter = 'all', who = 'everyone', filledCount = 0;
-const expanded = new Set(['LD-1096']);
+let by = 'lead', filter = 'all', filledCount = 0;
+/* The most overdue lead starts open, so the inline fill (the point of this screen) is in the first view. */
+const expanded = new Set(LEADS.filter(l => l.missing.length && l.ev !== null).sort((a, b) => a.ev - b.ev).slice(0, 1).map(l => l.id));
 
 const header = pageHeader({ title: 'Gaps', sub: 'Counting what is missing' });   // replaced straight away by paintSub()
 const sub = header.querySelector('.page-sub');
@@ -25,6 +26,7 @@ function pool() {
   if (state === 'empty') return [];
   let list = LEADS.filter(l => l.missing.length);
   if (filter === 'blocking') list = list.filter(l => leadMeter(l).blocking > 0);
+  if (filter === 'mine') list = list.filter(l => l.owner === 'A');   // 'A' is the signed-in Admin
   return list;
 }
 
@@ -130,13 +132,10 @@ function draw() {
   results.append(h('p', { class: 'page-end', text: 'That is every gap on the ' + list.length + ' closest leads.' }));
 }
 
-const total = LEADS.reduce((s, l) => s + l.missing.length, 0);
-const blockingTotal = LEADS.reduce((s, l) => s + leadMeter(l).blocking, 0);
 if (state !== 'empty') {
   main.append(h('div', { class: 'toolbar' },
     segmented({ label: 'Group by', value: by, items: [{ id: 'lead', label: 'By lead', iconName: 'leads' }, { id: 'field', label: 'By field', iconName: 'list' }], onChange: v => { by = v; draw(); } }),
-    chips({ label: 'Show', value: filter, onChange: v => { filter = v; draw(); }, items: [{ id: 'all', label: 'All', count: total }, { id: 'blocking', label: 'Blocking', count: blockingTotal }, { id: 'needed', label: 'Needed', count: total }] }),
-    segmented({ label: 'Whose', value: who, items: [{ id: 'everyone', label: 'Everyone' }, { id: 'mine', label: 'Mine' }], onChange: v => { who = v; draw(); } }),
+    chips({ label: 'Show', value: filter, onChange: v => { filter = v; draw(); }, items: [{ id: 'all', label: 'All', count: LEADS.filter(l => l.missing.length).length }, { id: 'blocking', label: 'Blocking', count: LEADS.filter(l => leadMeter(l).blocking > 0).length }, { id: 'mine', label: 'Mine', count: LEADS.filter(l => l.missing.length && l.owner === 'A').length }] }),
     h('div', { class: 'toolbar-end' },
       button({ label: 'Expand all', size: 'sm', onClick: () => { by = 'lead'; pool().forEach(l => expanded.add(l.id)); draw(); } }),
       button({ label: 'Collapse all', size: 'sm', variant: 'ghost', onClick: () => { expanded.clear(); draw(); } }))));

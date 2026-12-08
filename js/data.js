@@ -240,8 +240,13 @@ export const LEAD = Object.fromEntries(LEADS.map(l => [l.id, l]));
 /** Everything the ruler meter and the record need to know about a lead. */
 export function leadMeter(lead) {
   const req = requiredAt(lead.stage);
-  const carry = lead.missing.filter(k => FIELD[k] && FIELD[k].stage < lead.stage);
-  const total = req.length + carry.length;
+  /* Gaps carried over from earlier stages count toward the total. Remember them for this stage,
+     or filling one would shrink the total and the ruler would never advance. */
+  if (lead._carryStage !== lead.stage) {
+    lead._carry = lead.missing.filter(k => FIELD[k] && FIELD[k].stage < lead.stage);
+    lead._carryStage = lead.stage;
+  }
+  const total = req.length + lead._carry.length;
   const blocking = lead.missing.filter(k => FIELD[k] && FIELD[k].level === 'gate');
   const missing = Math.min(lead.missing.length, total);
   return { total, missing, filled: total - missing, blocking: blocking.length, blockingKeys: blocking };
