@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Audit sweep (dev tool)</title>
+<script src="audit-scan.js"></script>
+<style>body{font:14px system-ui;margin:16px} iframe{position:absolute;left:0;top:0;border:0;opacity:0;pointer-events:none} pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<p id="status">Running...</p>
+<pre id="out"></pre>
+<script>
+/* Loads each page in an iframe, scans contrast in light and dark with
+   transitions off, then measures horizontal overflow at five widths. */
+const PAGES = [
+  'index.html', 'leads.html', 'leads.html?view=board', 'leads.html?lead=LD-1102', 'leads.html?lead=LD-1096', 'lead-new.html', 'gaps.html', 'orders.html',
+  'orders.html?order=ORD-0003', 'products.html', 'chats.html', 'dispatches.html', 'mail.html', 'live.html', 'settings.html', 'settings.html?tab=teams', 'settings.html?tab=people',
+  'login.html', '404.html', 'system.html'
+];
+const STATES = ['empty', 'loading', 'error'];
+const STATE_PAGES = ['index.html', 'leads.html', 'gaps.html', 'orders.html', 'products.html', 'chats.html', 'dispatches.html', 'mail.html', 'live.html', 'settings.html'];
+const WIDTHS = [280, 320, 600, 960, 1440];
+window.__report = { done: false, rows: [], errors: [] };
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function load(url, width) {
+  const f = document.createElement('iframe');
+  f.style.width = width + 'px'; f.style.height = '900px';
+  document.body.appendChild(f);
+  await new Promise(res => { f.onload = res; f.src = '/' + url; });   // absolute: this file lives in /tools/
+  await wait(900);
+  return f;
+}
+async function run() {
+  const targets = PAGES.slice();
+  STATE_PAGES.forEach(p => STATES.forEach(s => targets.push(p + '?state=' + s)));
+  for (const url of targets) {
+    const row = { url };
+    try { localStorage.setItem('stitch-theme', 'light'); } catch (e) {}
+    let f = await load(url, 1440);
+    const d = f.contentDocument;
+    row.light = __scan(d);
+    if (row.light.checked < 5) row.suspicious = 'only ' + row.light.checked + ' text nodes found: did the page load?';
+    d.documentElement.dataset.theme = 'dark';
+    await wait(80);
+    row.dark = __scan(d);
+    d.documentElement.dataset.theme = 'light';
+    row.overflow = {};
+    for (const w of WIDTHS) {
+      f.style.width = w + 'px';
+      await wait(120);
+      const se = d.scrollingElement;
+      row.overflow[w] = se.scrollWidth - se.clientWidth;
+      const dr = d.querySelector('.drawer');          // content clipped inside an open drawer
+      if (dr) { row.drawer = row.drawer || {}; row.drawer[w] = dr.scrollWidth - dr.clientWidth; }
+    }
+    f.remove();
+    // A real phone loads at phone width. Some pages choose their layout on first load,
+    // so shrinking a desktop load is not the same test.
+    const g = await load(url, 320);
+    const gd = g.contentDocument.scrollingElement;
+    row.fresh320 = gd.scrollWidth - gd.clientWidth;
+    const gdr = g.contentDocument.querySelector('.drawer');
+    if (gdr) row.fresh320drawer = gdr.scrollWidth - gdr.clientWidth;
+    g.remove();
+    window.__report.rows.push(row);
+    document.getElementById('status').textContent = 'Done ' + window.__report.rows.length + ' of ' + targets.length;
+  }
+  window.__report.done = true;
+  document.getElementById('status').textContent = 'Finished ' + targets.length + ' pages';
+}
+run();
+</script>
+</body>
+</html>
